@@ -117,9 +117,20 @@ if (invalidUrl) {
       })
     );
 
+    const now = Date.now();
+    const start = Date.parse(process.env.COUPON_START || "");
+    const end = Date.parse(process.env.COUPON_END || "");
+    const codes = [...new Set((process.env.COUPON_CODES || "").split(/[,\r\n]+/).map(code => code.trim()).filter(Boolean))];
+    const code = codes.length ? codes[crypto.randomInt(codes.length)] : "";
+    const coupon = process.env.COUPON_ENABLED === "true" && code &&
+      Number.isFinite(start) && Number.isFinite(end) && now >= start && now < end &&
+      results.some(item => item.success && item.shortLink)
+      ? { code, endTime: end } : null;
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       success: true,
-      results
+      results,
+      ...(coupon ? { coupon } : {})
     });
   } catch (error) {
     return res.status(500).json({
