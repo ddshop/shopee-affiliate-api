@@ -15,30 +15,31 @@ module.exports = async function handler(req, res) {
 
     const query = `
       query {
-        root: __type(name: "Query") {
-          fields {
-            name
-            args {
-              name
-              type {
-                kind
-                name
-                ofType {
-                  kind
-                  name
-                }
-              }
-            }
+        full: listItemFeeds(feedMode: FULL) {
+          feeds {
+            datafeedId
+            referenceId
+            datafeedName
+            description
+            totalCount
+            date
+            feedMode
           }
         }
 
-        feedMode: __type(name: "FeedMode") {
-          enumValues {
-            name
+        delta: listItemFeeds(feedMode: DELTA) {
+          feeds {
+            datafeedId
+            referenceId
+            datafeedName
+            description
+            totalCount
+            date
+            feedMode
           }
         }
 
-        feedData: __type(name: "ItemFeedDataConnection") {
+        row: __type(name: "ItemFeedDataRow") {
           fields {
             name
             type {
@@ -50,10 +51,6 @@ module.exports = async function handler(req, res) {
                 ofType {
                   kind
                   name
-                  ofType {
-                    kind
-                    name
-                  }
                 }
               }
             }
@@ -87,20 +84,11 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
 
-    if (data.errors) {
-      return res.status(200).json(data);
-    }
-
-    return res.status(200).json({
-      queries: data.data?.root?.fields?.filter(
-        field => /feed/i.test(field.name)
-      ),
-      feedMode: data.data?.feedMode,
-      feedData: data.data?.feedData
-    });
+    return res.status(200).json(data);
 
   } catch (error) {
     return res.status(500).json({
+      success: false,
       error: error.message
     });
   }
