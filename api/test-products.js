@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
     const query = `
       query {
         productOfferV2(
-          keyword: "好惠買"
+          shopId: 50662979
           page: 1
           limit: 10
         ) {
@@ -29,6 +29,7 @@ module.exports = async function handler(req, res) {
             productName
             priceMin
             priceMax
+            priceDiscountRate
             productLink
             offerLink
           }
@@ -41,6 +42,7 @@ module.exports = async function handler(req, res) {
     `;
 
     const payload = JSON.stringify({ query });
+
     const timestamp =
       Math.floor(Date.now() / 1000).toString();
 
