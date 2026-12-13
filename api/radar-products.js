@@ -39,12 +39,53 @@ module.exports = async function handler(req, res) {
       Math.max(1, parseInt(req.query.limit, 10) || 20)
     );
 
+    const keyword = String(
+      req.query.keyword || ""
+    ).trim().slice(0, 100);
+
+    const sortType = parseInt(
+      req.query.sortType, 10
+    );
+
+    const productCatId = parseInt(
+      req.query.productCatId, 10
+    );
+
+    const itemId = String(
+      req.query.itemId || ""
+    ).trim();
+
+    const args = [
+      "shopId: 50662979",
+      `page: ${page}`,
+      `limit: ${limit}`
+    ];
+
+    if (keyword) {
+      args.push(
+        `keyword: ${JSON.stringify(keyword)}`
+      );
+    }
+
+    if (Number.isInteger(sortType)) {
+      args.push(`sortType: ${sortType}`);
+    }
+
+    if (
+      Number.isInteger(productCatId) &&
+      productCatId > 0
+    ) {
+      args.push(`productCatId: ${productCatId}`);
+    }
+
+    if (/^\d{1,18}$/.test(itemId)) {
+      args.push(`itemId: ${itemId}`);
+    }
+
     const query = `
       query {
         productOfferV2(
-          shopId: 50662979
-          page: ${page}
-          limit: ${limit}
+          ${args.join("\n")}
         ) {
           nodes {
             itemId
@@ -60,6 +101,10 @@ module.exports = async function handler(req, res) {
             imageUrl
             productLink
             offerLink
+            productCatIds
+            ratingStar
+            periodStartTime
+            periodEndTime
           }
           pageInfo {
             page
@@ -113,11 +158,20 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
+      version: "3.0",
       shopId: 50662979,
       page,
       count: result.nodes.length,
       hasNextPage: result.pageInfo?.hasNextPage ?? false,
       updatedAt: new Date().toISOString(),
+      filters: {
+        keyword: keyword || null,
+        sortType: Number.isInteger(sortType)
+          ? sortType : null,
+        productCatId: Number.isInteger(productCatId)
+          ? productCatId : null,
+        itemId: itemId || null
+      },
       products: result.nodes
     });
 
