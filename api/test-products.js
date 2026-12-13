@@ -18,31 +18,48 @@ module.exports = async function handler(req, res) {
 
     const query = `
       query {
-        productOfferV2(
-          shopId: 50662979
-          keyword: "好惠買 抽取柔拭萬用紙巾"
-          page: 1
-          limit: 20
-        ) {
-          nodes {
-            itemId
-            shopId
-            shopName
-            productName
-            price
-            priceMin
-            priceMax
-            priceDiscountRate
-            sales
-            commission
-            commissionRate
-            imageUrl
-            productLink
-            offerLink
+        product: __type(name: "ProductOfferV2") {
+          name
+          fields {
+            name
+            type {
+              name
+              kind
+              ofType {
+                name
+                kind
+              }
+            }
           }
-          pageInfo {
-            page
-            hasNextPage
+        }
+
+        feed: __type(name: "ItemFeed") {
+          name
+          fields {
+            name
+            type {
+              name
+              kind
+              ofType {
+                name
+                kind
+              }
+            }
+          }
+        }
+
+        feedData: __type(name: "ItemFeedDataConnection") {
+          name
+          fields {
+            name
+            type {
+              name
+              kind
+              ofType {
+                name
+                kind
+              }
+            }
           }
         }
       }
@@ -72,11 +89,30 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
 
-    return res.status(200).json(data);
+    if (data.errors) {
+      return res.status(200).json(data);
+    }
+
+    const result = {};
+
+    for (const [key, value] of Object.entries(data.data || {})) {
+      result[key] = value?.fields?.map(field => ({
+        name: field.name,
+        type: field.type.name || field.type.ofType?.name || field.type.kind
+      })) || [];
+    }
+
+    res.setHeader(
+      "Content-Type",
+      "text/plain; charset=utf-8"
+    );
+
+    return res.status(200).send(
+      JSON.stringify(result, null, 2)
+    );
 
   } catch (error) {
     return res.status(500).json({
-      success: false,
       error: error.message
     });
   }
