@@ -20,18 +20,21 @@ module.exports = async function handler(req, res) {
       query {
         productOfferV2(
           shopId: 50662979
-          keyword: "柔拭"
+          itemId: 24442367067
           page: 1
-          limit: 20
+          limit: 10
         ) {
           nodes {
             itemId
             shopId
+            shopName
             productName
             price
             priceMin
             priceMax
             priceDiscountRate
+            sales
+            imageUrl
             productLink
             offerLink
           }
@@ -44,6 +47,7 @@ module.exports = async function handler(req, res) {
     `;
 
     const payload = JSON.stringify({ query });
+
     const timestamp =
       Math.floor(Date.now() / 1000).toString();
 
@@ -77,6 +81,7 @@ module.exports = async function handler(req, res) {
 
   } catch (error) {
     return res.status(500).json({
+      success: false,
       error: error.message
     });
   }
