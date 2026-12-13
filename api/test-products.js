@@ -18,55 +18,32 @@ module.exports = async function handler(req, res) {
 
     const query = `
       query {
-        product: __type(name: "ProductOfferV2") {
-          name
-          fields {
-            name
-            type {
-              name
-              kind
-              ofType {
-                name
-                kind
-              }
-            }
+        productOfferV2(
+          shopId: 50662979
+          keyword: "柔拭"
+          page: 1
+          limit: 20
+        ) {
+          nodes {
+            itemId
+            shopId
+            productName
+            price
+            priceMin
+            priceMax
+            priceDiscountRate
+            productLink
+            offerLink
           }
-        }
-
-        feed: __type(name: "ItemFeed") {
-          name
-          fields {
-            name
-            type {
-              name
-              kind
-              ofType {
-                name
-                kind
-              }
-            }
-          }
-        }
-
-        feedData: __type(name: "ItemFeedDataConnection") {
-          name
-          fields {
-            name
-            type {
-              name
-              kind
-              ofType {
-                name
-                kind
-              }
-            }
+          pageInfo {
+            page
+            hasNextPage
           }
         }
       }
     `;
 
     const payload = JSON.stringify({ query });
-
     const timestamp =
       Math.floor(Date.now() / 1000).toString();
 
@@ -89,26 +66,13 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
 
-    if (data.errors) {
-      return res.status(200).json(data);
-    }
-
-    const result = {};
-
-    for (const [key, value] of Object.entries(data.data || {})) {
-      result[key] = value?.fields?.map(field => ({
-        name: field.name,
-        type: field.type.name || field.type.ofType?.name || field.type.kind
-      })) || [];
-    }
-
     res.setHeader(
       "Content-Type",
       "text/plain; charset=utf-8"
     );
 
     return res.status(200).send(
-      JSON.stringify(result, null, 2)
+      JSON.stringify(data, null, 2)
     );
 
   } catch (error) {
