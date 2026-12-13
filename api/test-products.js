@@ -18,25 +18,31 @@ module.exports = async function handler(req, res) {
 
     const query = `
       query {
-        __schema {
-          queryType {
-            name
-            fields {
-              name
-              description
-              args {
-                name
-                description
-              }
-            }
+        productOfferV2(
+          shopId: 50662979
+          keyword: "好惠買 抽取柔拭萬用紙巾"
+          page: 1
+          limit: 20
+        ) {
+          nodes {
+            itemId
+            shopId
+            shopName
+            productName
+            price
+            priceMin
+            priceMax
+            priceDiscountRate
+            sales
+            commission
+            commissionRate
+            imageUrl
+            productLink
+            offerLink
           }
-          types {
-            name
-            description
-            fields {
-              name
-              description
-            }
+          pageInfo {
+            page
+            hasNextPage
           }
         }
       }
@@ -66,34 +72,7 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
 
-    if (data.errors) {
-      return res.status(200).json(data);
-    }
-
-    const schema = data?.data?.__schema;
-
-    if (!schema) {
-      return res.status(200).json(data);
-    }
-
-    const keywords =
-      /product|item|offer|price|discount|member|membership|brand|promotion|voucher|coupon|exclusive|benefit/i;
-
-    const relevantTypes = schema.types.filter(type =>
-      !type.name.startsWith("__") &&
-      (
-        keywords.test(type.name) ||
-        (type.fields || []).some(field =>
-          keywords.test(field.name)
-        )
-      )
-    );
-
-    return res.status(200).json({
-      success: true,
-      availableQueries: schema.queryType?.fields,
-      relevantTypes
-    });
+    return res.status(200).json(data);
 
   } catch (error) {
     return res.status(500).json({
